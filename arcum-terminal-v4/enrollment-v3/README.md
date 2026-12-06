@@ -9,3 +9,7 @@ curl -fsSL https://raw.githubusercontent.com/TEST11R/arc-installers/main/arcum-t
 ```
 
 The managed installer sets up the non-root connector and a device-signed observation timer. It preserves device identity when upgrading an existing standard installation. Access expires at the selected token timestamp. The token is spent exactly once, and reconciliation of the original signed request is supported until expiry. Keep bearer tokens out of logs and shell history; the native client receives the token on stdin. Verify the installer commit and release key independently. Package SHA256 96b9146976e94a398b247bfe320e50d0dae04cb51c10fee8846a3e49e0a7d120. This release supports enrollment and passive observations; it does not install a remote execution daemon. Earlier v1/v2 enrollment packages are superseded.
+
+## Enrollment lifecycle update
+
+The same current token is reconciled against the native control plane and reports **This system is already enrolled in this Ship.** A new token targeting the existing server atomically replaces its generation and permissions. The previous token cannot reclaim authority. Invalid or expired tokens do not change the existing committed authority. The installer reuses its existing verified release binary and retains the active observation timer; no binary reinstall is needed for token-only changes. This is a shell lifecycle update using the unchanged signed v3 binary.

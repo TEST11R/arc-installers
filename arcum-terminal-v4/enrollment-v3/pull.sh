@@ -32,6 +32,10 @@ if [ "$(id -u)" -eq 0 ]; then
    sh "$p" "$2"
  ' sh "$REPO" "$origin"
  # A successful signed claim is required before enabling the observation timer.
+ if systemctl is-enabled --quiet arcum-v4-observe.timer && systemctl is-active --quiet arcum-v4-observe.timer; then
+   echo "Existing observation timer retained."
+   exit 0
+ fi
  cat > /etc/systemd/system/arcum-v4-observe.service <<'UNIT'
 [Unit]
 Description=Arcum V4 device-signed server observations
@@ -75,6 +79,20 @@ stage=$(mktemp -d "$HOME/.arcum-v4-stage.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 trap 'exit 1' HUP INT TERM
 fetch(){ curl --disable --proto '=https' --noproxy '*' --fail --silent --show-error --max-time 120 "$REPO/$1" -o "$stage/$1"; }
+# Reuse a byte-identical signed release. Only refresh a changed script.
+if [ "$upgrade" = yes ] && [ -f "$base/arcum-enroll" ] && [ ! -L "$base/arcum-enroll" ] &&
+   printf '%s  %s\n' '8322a721c2e1407f5187549d5005f4cf63b462fe8fa072263ec37bc8decdb32b' "$base/arcum-enroll" | sha256sum -c --status; then
+ if [ ! -f "$base/run.sh" ] || [ -L "$base/run.sh" ] ||
+    ! printf '%s  %s\n' 'dd347b24696598d286a012a5975e379e38fc82ac5b84aa36adb962b3808dfbb3' "$base/run.sh" | sha256sum -c --status; then
+   fetch run.sh
+   printf '%s  %s\n' 'dd347b24696598d286a012a5975e379e38fc82ac5b84aa36adb962b3808dfbb3' "$stage/run.sh" | sha256sum -c -
+   chmod 700 "$stage/run.sh"
+   mv -T "$stage/run.sh" "$base/run.sh"
+ fi
+ printf '%s\n' "$token" | "$base/run.sh" enroll --server
+ "$base/run.sh" status
+ exit 0
+fi
 mkdir "$stage/parts"
 : > "$stage/arcum-enroll.xz"
 for n in $(seq -f "%03g" 0 27); do
@@ -85,7 +103,7 @@ rm -rf -- "$stage/parts"
 fetch arcum-enroll.xz.sig
 fetch run.sh
 printf '%s  %s\n' '96b9146976e94a398b247bfe320e50d0dae04cb51c10fee8846a3e49e0a7d120' "$stage/arcum-enroll.xz" | sha256sum -c -
-printf '%s  %s\n' 'b57ddcc58b918fee0dd783719a8623bafdf0edb2fef44d18b36e8996afb83004' "$stage/run.sh" | sha256sum -c -
+printf '%s  %s\n' 'dd347b24696598d286a012a5975e379e38fc82ac5b84aa36adb962b3808dfbb3' "$stage/run.sh" | sha256sum -c -
 cat > "$stage/release.pub" <<'PEM'
 -----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAxrbs35+0yTDI3FVpq/Da2Yok9lavT0H+3QKejTyeHgE=
