@@ -13,3 +13,7 @@ The managed installer sets up the non-root connector and a device-signed observa
 ## Enrollment lifecycle update
 
 The same current token is reconciled against the native control plane and reports **This system is already enrolled in this Ship.** A new token targeting the existing server atomically replaces its generation and permissions. The previous token cannot reclaim authority. Invalid or expired tokens do not change the existing committed authority. The installer reuses its existing verified release binary and retains the active observation timer; no binary reinstall is needed for token-only changes. This is a shell lifecycle update using the unchanged signed v3 binary.
+
+## Staged wrapper correction
+
+This recovery branch stages a shell wrapper that forwards the native claim result and exit status without inferring revocation or idempotence from local status. The `pull.sh` hash is updated for the staged wrapper; its download URL still targets `main`, so this branch is not a deployable package until the corresponding release is published and independently qualified. The existing signed v3 binary and release key are unchanged.

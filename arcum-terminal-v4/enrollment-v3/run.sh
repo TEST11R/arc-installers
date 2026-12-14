@@ -10,21 +10,12 @@ case "${1:-}" in
  enroll)
    [ "$#" -ge 2 ] && [ "$#" -le 3 ] && [ "$2" = --server ] || { echo "Usage: ./run.sh enroll --server TOKEN" >&2; exit 2; }
    IFS= read -r ORIGIN < "$BASE/origin"
-   before=$("$BASE/arcum-enroll" status "$STATE" 2>/dev/null) || before=
-   # Only a successful native claim can establish replay or rotation.
+   # The native client verifies the claim and reports its actual outcome.
+   # Do not infer replay or revocation from a local status comparison.
    if [ "$#" -eq 3 ]; then
-     result=$(printf '%s\n' "$3" | "$BASE/arcum-enroll" enroll "$STATE" "$ORIGIN") || exit $?
+     printf '%s\n' "$3" | "$BASE/arcum-enroll" enroll "$STATE" "$ORIGIN"
    else
-     result=$("$BASE/arcum-enroll" enroll "$STATE" "$ORIGIN") || exit $?
-   fi
-   after=$("$BASE/arcum-enroll" status "$STATE")
-   if [ -n "$before" ] && [ "$before" = "$after" ]; then
-     echo "This system is already enrolled in this Ship."
-   else
-     printf '%s\n' "$result"
-     if [ -n "$before" ]; then
-       case "$result" in *"Previous enrollment authority revoked"*) :;; *) echo "Previous enrollment authority revoked; new token applied.";; esac
-     fi
+     exec "$BASE/arcum-enroll" enroll "$STATE" "$ORIGIN"
    fi;;
  *) echo "Usage: ./run.sh status | enroll --server TOKEN | observe" >&2; exit 2;;
 esac

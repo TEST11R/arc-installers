@@ -83,9 +83,9 @@ fetch(){ curl --disable --proto '=https' --noproxy '*' --fail --silent --show-er
 if [ "$upgrade" = yes ] && [ -f "$base/arcum-enroll" ] && [ ! -L "$base/arcum-enroll" ] &&
    printf '%s  %s\n' '8322a721c2e1407f5187549d5005f4cf63b462fe8fa072263ec37bc8decdb32b' "$base/arcum-enroll" | sha256sum -c --status; then
  if [ ! -f "$base/run.sh" ] || [ -L "$base/run.sh" ] ||
-    ! printf '%s  %s\n' 'dd347b24696598d286a012a5975e379e38fc82ac5b84aa36adb962b3808dfbb3' "$base/run.sh" | sha256sum -c --status; then
+    ! printf '%s  %s\n' 'dda74b8800031aba7a91f612dfe5d32dc15c498f52543dd2463ffd2139dfbe8a' "$base/run.sh" | sha256sum -c --status; then
    fetch run.sh
-   printf '%s  %s\n' 'dd347b24696598d286a012a5975e379e38fc82ac5b84aa36adb962b3808dfbb3' "$stage/run.sh" | sha256sum -c -
+   printf '%s  %s\n' 'dda74b8800031aba7a91f612dfe5d32dc15c498f52543dd2463ffd2139dfbe8a' "$stage/run.sh" | sha256sum -c -
    chmod 700 "$stage/run.sh"
    mv -T "$stage/run.sh" "$base/run.sh"
  fi
@@ -103,7 +103,7 @@ rm -rf -- "$stage/parts"
 fetch arcum-enroll.xz.sig
 fetch run.sh
 printf '%s  %s\n' '96b9146976e94a398b247bfe320e50d0dae04cb51c10fee8846a3e49e0a7d120' "$stage/arcum-enroll.xz" | sha256sum -c -
-printf '%s  %s\n' 'dd347b24696598d286a012a5975e379e38fc82ac5b84aa36adb962b3808dfbb3' "$stage/run.sh" | sha256sum -c -
+printf '%s  %s\n' 'dda74b8800031aba7a91f612dfe5d32dc15c498f52543dd2463ffd2139dfbe8a' "$stage/run.sh" | sha256sum -c -
 cat > "$stage/release.pub" <<'PEM'
 -----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAxrbs35+0yTDI3FVpq/Da2Yok9lavT0H+3QKejTyeHgE=
