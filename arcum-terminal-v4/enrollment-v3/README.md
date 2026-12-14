@@ -12,7 +12,7 @@ The managed installer sets up the non-root connector and a device-signed observa
 
 ## Enrollment lifecycle update
 
-The same current token is reconciled against the native control plane and reports **This system is already enrolled in this Ship.** A new token targeting the existing server atomically replaces its generation and permissions. The previous token cannot reclaim authority. Invalid or expired tokens do not change the existing committed authority. The installer reuses its existing verified release binary and retains the active observation timer; no binary reinstall is needed for token-only changes. This is a shell lifecycle update using the unchanged signed v3 binary.
+The native client submits the token to the control plane and reports the result of the claim. This staged wrapper does not infer idempotence or revocation from status text. The signed v3 binary and release key are unchanged; verify the native binary and control-plane behavior before relying on token rotation or revocation. The installer retains its existing verified release binary and active observation timer when the reuse checks succeed.
 
 ## Staged wrapper correction
 
