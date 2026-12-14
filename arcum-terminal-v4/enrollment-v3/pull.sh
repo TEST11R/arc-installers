@@ -3,9 +3,23 @@
 set -eu
 umask 077
 [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] || { echo "Linux x86_64 required." >&2; exit 1; }
-[ "$#" -ge 1 ] && [ "$#" -le 2 ] || { echo "Usage: pull.sh HTTPS_ORIGIN TOKEN" >&2; exit 2; }
+[ "$#" -eq 1 ] || { echo "Usage: pull.sh HTTPS_ORIGIN (token on stdin)" >&2; exit 2; }
 origin=$1
-if [ "$#" -eq 2 ]; then token=$2; else IFS= read -r token; fi
+if [ -t 0 ]; then
+ command -v stty >/dev/null || { echo "stty required for private token entry." >&2; exit 1; }
+ terminal_state=$(stty -g < /dev/tty) || exit 1
+ restore_terminal() { stty "$terminal_state" < /dev/tty; }
+ trap 'restore_terminal' 0
+ trap 'exit 1' HUP INT TERM
+ stty -echo < /dev/tty
+ printf 'Paste installer token: ' >&2
+ IFS= read -r token
+ restore_terminal
+ trap - 0 HUP INT TERM
+ printf '\n' >&2
+else
+ IFS= read -r token
+fi
 case "$origin" in https://*) ;; *) echo "HTTPS origin required." >&2; exit 2;; esac
 case "$origin" in *[!a-zA-Z0-9:/.-]*) echo "Use an HTTPS host and optional port." >&2; exit 2;; esac
 case "${origin#https://}" in ""|*/*) echo "Use origin only." >&2; exit 2;; esac
@@ -83,9 +97,9 @@ fetch(){ curl --disable --proto '=https' --noproxy '*' --fail --silent --show-er
 if [ "$upgrade" = yes ] && [ -f "$base/arcum-enroll" ] && [ ! -L "$base/arcum-enroll" ] &&
    printf '%s  %s\n' '8322a721c2e1407f5187549d5005f4cf63b462fe8fa072263ec37bc8decdb32b' "$base/arcum-enroll" | sha256sum -c --status; then
  if [ ! -f "$base/run.sh" ] || [ -L "$base/run.sh" ] ||
-    ! printf '%s  %s\n' 'dda74b8800031aba7a91f612dfe5d32dc15c498f52543dd2463ffd2139dfbe8a' "$base/run.sh" | sha256sum -c --status; then
+    ! printf '%s  %s\n' 'bbe07aade9299a5b7d53fe2b9647431dc2268bffa0a6ed9a5207d2c1c2357627' "$base/run.sh" | sha256sum -c --status; then
    fetch run.sh
-   printf '%s  %s\n' 'dda74b8800031aba7a91f612dfe5d32dc15c498f52543dd2463ffd2139dfbe8a' "$stage/run.sh" | sha256sum -c -
+   printf '%s  %s\n' 'bbe07aade9299a5b7d53fe2b9647431dc2268bffa0a6ed9a5207d2c1c2357627' "$stage/run.sh" | sha256sum -c -
    chmod 700 "$stage/run.sh"
    mv -T "$stage/run.sh" "$base/run.sh"
  fi
@@ -103,7 +117,7 @@ rm -rf -- "$stage/parts"
 fetch arcum-enroll.xz.sig
 fetch run.sh
 printf '%s  %s\n' '96b9146976e94a398b247bfe320e50d0dae04cb51c10fee8846a3e49e0a7d120' "$stage/arcum-enroll.xz" | sha256sum -c -
-printf '%s  %s\n' 'dda74b8800031aba7a91f612dfe5d32dc15c498f52543dd2463ffd2139dfbe8a' "$stage/run.sh" | sha256sum -c -
+printf '%s  %s\n' 'bbe07aade9299a5b7d53fe2b9647431dc2268bffa0a6ed9a5207d2c1c2357627' "$stage/run.sh" | sha256sum -c -
 cat > "$stage/release.pub" <<'PEM'
 -----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAxrbs35+0yTDI3FVpq/Da2Yok9lavT0H+3QKejTyeHgE=

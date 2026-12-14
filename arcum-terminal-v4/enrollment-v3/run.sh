@@ -8,14 +8,9 @@ case "${1:-}" in
  status) [ "$#" -eq 1 ]; exec "$BASE/arcum-enroll" status "$STATE";;
  observe) [ "$#" -eq 1 ]; status=$("$BASE/arcum-enroll" status "$STATE"); case "$status" in *InventoryRead*) exec "$BASE/arcum-enroll" observe "$STATE";; *) echo "Observation not authorized by token."; exit 0;; esac;;
  enroll)
-   [ "$#" -ge 2 ] && [ "$#" -le 3 ] && [ "$2" = --server ] || { echo "Usage: ./run.sh enroll --server TOKEN" >&2; exit 2; }
+   [ "$#" -eq 2 ] && [ "$2" = --server ] || { echo "Usage: ./run.sh enroll --server (token on stdin)" >&2; exit 2; }
    IFS= read -r ORIGIN < "$BASE/origin"
-   # The native client verifies the claim and reports its actual outcome.
-   # Do not infer replay or revocation from a local status comparison.
-   if [ "$#" -eq 3 ]; then
-     printf '%s\n' "$3" | "$BASE/arcum-enroll" enroll "$STATE" "$ORIGIN"
-   else
-     exec "$BASE/arcum-enroll" enroll "$STATE" "$ORIGIN"
-   fi;;
- *) echo "Usage: ./run.sh status | enroll --server TOKEN | observe" >&2; exit 2;;
+   # The native client reads the token from stdin and reports the claim result.
+   exec "$BASE/arcum-enroll" enroll "$STATE" "$ORIGIN";;
+ *) echo "Usage: ./run.sh status | enroll --server | observe" >&2; exit 2;;
 esac
