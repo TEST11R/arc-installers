@@ -74,3 +74,7 @@ The script checks that a legacy system-level service points to the exact URnetwo
 ## Arcum Terminal V3 (Rust)
 
 The separate [arcum-terminal-v3/](arcum-terminal-v3/) directory is the canonical source for V3 installers. Its initial enrollment script is a lab candidate only; no V3 release is advertised here yet.
+
+## Arcum Terminal V4 server enrollment
+
+Use [the dedicated Terminal V4 enrollment script](arcum-terminal-v4/) rather than the Fleet or Terminal V3 installers above.

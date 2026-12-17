@@ -1,15 +1,9 @@
-# Arcum V4 token-only Server enrollment v3
+# Historical Terminal V4 enrollment package
 
-Generate a one-time Server token in the authenticated Bridge (read, write, expiration). New Server registration, identity creation, and generation binding are automatic. No manual key approval or resource registration. To renew, select the existing server when issuing a new token.
+The signed v3 native payload remains available for pinned installations.
+Do not use its legacy wrapper for new enrollment. Use the
+[current Terminal V4 enrollment script](../) and enter its token privately
+at the prompt, never as a command-line argument.
 
-Run as root on a Linux x86_64 systemd server (curl, OpenSSL, xz, coreutils required):
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/TEST11R/arc-installers/main/arcum-terminal-v4/enrollment-v3/pull.sh | sh -s -- https://YOUR-BRIDGE:PORT TOKEN
-```
-
-The managed installer sets up the non-root connector and a device-signed observation timer. It preserves device identity when upgrading an existing standard installation. Access expires at the selected token timestamp. The token is spent exactly once, and reconciliation of the original signed request is supported until expiry. Keep bearer tokens out of logs and shell history; the native client receives the token on stdin. Verify the installer commit and release key independently. Package SHA256 96b9146976e94a398b247bfe320e50d0dae04cb51c10fee8846a3e49e0a7d120. This release supports enrollment and passive observations; it does not install a remote execution daemon. Earlier v1/v2 enrollment packages are superseded.
-
-## Enrollment lifecycle update
-
-The same current token is reconciled against the native control plane and reports **This system is already enrolled in this Ship.** A new token targeting the existing server atomically replaces its generation and permissions. The previous token cannot reclaim authority. Invalid or expired tokens do not change the existing committed authority. The installer reuses its existing verified release binary and retains the active observation timer; no binary reinstall is needed for token-only changes. This is a shell lifecycle update using the unchanged signed v3 binary.
+The original v3 compressed package SHA-256 is
+`96b9146976e94a398b247bfe320e50d0dae04cb51c10fee8846a3e49e0a7d120`.
